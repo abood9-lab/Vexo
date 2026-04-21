@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>WhiterChat | Profile</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Inter:wght@300..700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700&display=swap" rel="stylesheet"/>
+    <script src="https://upload-widget.cloudinary.com/global/all.js" type="text/javascript"></script>
+    
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "background": "#121414",
+                        "primary-fixed-dim": "#00e479",
+                        "surface-variant": "#343535",
+                        "on-surface-variant": "#b9cbb9",
+                        "tertiary-container": "#ace8ff",
+                        "on-background": "#e3e2e2",
+                        "surface-container-high": "#292a2a",
+                        "outline": "#849585",
+                        "secondary-fixed": "#67fcc6",
+                        "surface-container-highest": "#343535",
+                        "on-primary": "#003919",
+                        "surface": "#121414",
+                        "primary": "#f1ffef",
+                        "secondary-container": "#00bf8e",
+                        "secondary": "#44dfab",
+                        "on-surface": "#e3e2e2",
+                        "primary-container": "#00ff88",
+                        "surface-container-lowest": "#0d0e0f",
+                        "surface-container-low": "#1b1c1c",
+                        "on-tertiary-container": "#006b84"
+                    },
+                    "animation": {
+                        'spin-slow': 'spin 3s linear infinite',
+                    }
+                },
+            },
+        }
+    </script>
+
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        body { background-color: #121414; color: #e3e2e2; overflow-x: hidden; }
+        .tab-active { color: #00FF88 !important; border-bottom: 2px solid #00FF88 !important; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .story-active { border: 3px solid #00FF88; padding: 3px; box-shadow: 0 0 15px rgba(0, 255, 136, 0.3); }
+        @keyframes fadeInScale { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .animate-pop { animation: fadeInScale 0.3s ease-out forwards; }
+    </style>
+</head>
+
+<body class="text-on-surface antialiased pb-24">
+
+    <nav class="sticky top-0 w-full z-40 bg-[#121414]/80 backdrop-blur-md border-b border-[#3b4b3d]/20">
+        <div class="flex justify-between items-center px-6 py-4 max-w-7xl mx-auto">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center">
+                    <span class="material-symbols-outlined text-on-primary-container text-sm" style="font-variation-settings: 'FILL' 1;">bolt</span>
+                </div>
+                <h1 class="font-manrope font-black italic text-2xl tracking-tighter text-[#00FF88]">WHITER CHAT</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <button id="addMusicBtn" class="material-symbols-outlined text-gray-400 hover:text-[#00FF88] transition">music_note</button>
+                <span class="material-symbols-outlined text-[#00FF88] active:scale-95 duration-100 cursor-pointer">bolt</span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="w-full">
+        <div class="relative w-full h-48 bg-surface-container-low overflow-hidden">
+            <img id="userBanner" class="w-full h-full object-cover opacity-60" src="https://images.unsplash.com/photo-1614850523296-d8c1af93d400?q=80&w=2070&auto=format&fit=crop"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-background to-transparent"></div>
+        </div>
+
+        <div class="px-6 -mt-16 relative z-10">
+            <div class="flex flex-col items-start">
+                
+                <div class="relative group">
+                    <div id="userNoteDisplay" class="hidden absolute -top-10 left-0 glass px-3 py-1.5 rounded-2xl text-[11px] text-[#00FF88] border-[#00FF88]/20 shadow-lg z-20 max-w-[120px] truncate animate-bounce">
+                        💬 <span id="noteText"></span>
+                    </div>
+
+                    <div id="storyRing" class="relative rounded-[2.5rem] transition-all duration-500">
+                        <div class="w-32 h-32 rounded-3xl overflow-hidden border-4 border-background bg-surface-container shadow-2xl">
+                            <img id="userAvatar" class="w-full h-full object-cover" src="https://ui-avatars.com/api/?name=User&background=00FF88&color=000"/>
+                        </div>
+                    </div>
+
+                    <button id="addStoryBtn" class="absolute bottom-0 -right-1 bg-[#00FF88] text-black rounded-full w-8 h-8 flex items-center justify-center border-4 border-background hover:scale-110 transition shadow-lg">
+                        <span class="material-symbols-outlined text-sm font-bold">add</span>
+                    </button>
+                </div>
+
+                <div class="mt-6 flex justify-between items-end w-full">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 id="userFullName" class="editorial-header text-3xl font-extrabold text-white leading-none tracking-tight">Loading...</h2>
+                            <span id="verifyBadge" class="hidden material-symbols-outlined text-[#00FF88] text-xl" style="font-variation-settings: 'FILL' 1;">verified</span>
+                        </div>
+                        <p id="userUsername" class="text-on-surface-variant font-medium mt-1">@username</p>
+                        
+                        <div id="userMusicDisplay" class="hidden mt-2 flex items-center gap-2 bg-white/5 py-1 px-3 rounded-full border border-white/5 w-fit">
+                            <span class="material-symbols-outlined text-[#00FF88] text-sm animate-spin-slow">music_note</span>
+                            <span id="musicTrack" class="text-[10px] text-gray-400 font-bold uppercase tracking-wider"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-2">
+                         <button id="followBtn" class="hidden bg-primary-container text-on-primary px-6 py-2.5 rounded-xl font-bold tracking-tight active:scale-95 transition-all shadow-lg shadow-primary-container/20">
+                            Follow
+                        </button>
+                        <button id="editProfileBtn" class="bg-surface-container-high text-primary-fixed-dim px-6 py-2.5 rounded-xl font-bold tracking-tight active:scale-95 transition-all">
+                            Edit Profile
+                        </button>
+                    </div>
+                </div>
+
+                <p class="mt-4 text-on-surface leading-relaxed max-w-sm">
+                    <span id="userBio">...</span>
+                </p>
+
+                <div class="grid grid-cols-3 gap-3 w-full mt-8">
+                    <div onclick="openFollowersModal('followers')" class="cursor-pointer bg-surface-container-low p-4 rounded-2xl flex flex-col items-center active:scale-95 transition">
+                        <span id="followersCount" class="editorial-header text-xl font-black text-white">0</span>
+                        <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mt-1">Followers</span>
+                    </div>
+                    <div onclick="openFollowersModal('following')" class="cursor-pointer bg-surface-container-low p-4 rounded-2xl flex flex-col items-center active:scale-95 transition">
+                        <span id="followingCount" class="editorial-header text-xl font-black text-white">0</span>
+                        <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mt-1">Following</span>
+                    </div>
+                    <div class="bg-surface-container-low p-4 rounded-2xl flex flex-col items-center">
+                        <span id="postsCount" class="editorial-header text-xl font-black text-white">0</span>
+                        <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mt-1">Artifacts</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-10 px-6">
+            <div class="flex items-center gap-8 border-b border-white/5">
+                <button data-tab="posts" class="tab-btn pb-4 text-[#00FF88] font-black tracking-tight border-b-2 border-[#00FF88] tab-active">POSTS</button>
+                <button data-tab="media" class="tab-btn pb-4 text-on-surface-variant font-bold tracking-tight">MEDIA</button>
+                <button data-tab="saved" class="tab-btn pb-4 text-on-surface-variant font-bold tracking-tight">SAVED</button>
+            </div>
+        </div>
+
+        <div id="tabContent" class="grid grid-cols-3 gap-1 mt-6 px-1">
+            </div>
+    </main>
+
+    <div id="followModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center px-4">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="relative bg-[#1a1c1c] w-full max-w-sm rounded-[2rem] border border-white/10 shadow-2xl overflow-hidden animate-pop">
+            <div class="p-6 border-b border-white/5 flex justify-between items-center">
+                <h3 id="modalTitle" class="text-white font-black tracking-tighter uppercase">Followers</h3>
+                <button onclick="closeModal()" class="material-symbols-outlined text-gray-500">close</button>
+            </div>
+            <div id="modalList" class="max-h-[400px] overflow-y-auto p-4 space-y-3">
+                </div>
+        </div>
+    </div>
+
+    <nav class="fixed bottom-0 w-full z-50 rounded-t-2xl bg-stone-950/90 backdrop-blur-xl border-t border-[#00FF88]/10 md:hidden">
+        <div class="flex justify-around items-center w-full px-2 py-3">
+            <a href="/home" class="flex flex-col items-center justify-center text-stone-500 hover:text-[#00FF88]">
+                <span class="material-symbols-outlined">home</span>
+                <span class="text-[9px] font-bold uppercase mt-1">Feed</span>
+            </a>
+            <a href="/reels" class="flex flex-col items-center justify-center text-stone-500 hover:text-[#00FF88]">
+                <span class="material-symbols-outlined">movie</span>
+                <span class="text-[9px] font-bold uppercase mt-1">Reels</span>
+            </a>
+            <div class="bg-primary-container p-2 rounded-xl -mt-8 shadow-lg shadow-primary-container/20">
+                <span class="material-symbols-outlined text-on-primary-container" style="font-variation-settings: 'FILL' 1;">add_box</span>
+            </div>
+            <a href="/inbox" class="flex flex-col items-center justify-center text-stone-500 hover:text-[#00FF88]">
+                <span class="material-symbols-outlined">chat_bubble</span>
+                <span class="text-[9px] font-bold uppercase mt-1">Inbox</span>
+            </a>
+            <a href="/profile" class="flex flex-col items-center justify-center text-[#00FF88]">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">person</span>
+                <span class="text-[9px] font-bold uppercase mt-1">Profile</span>
+            </a>
+        </div>
+    </nav>
+
+    <script type="module" src="/profile.js"></script>
+</body>
+</html>
