@@ -3,12 +3,12 @@ const sessionToken = localStorage.getItem('whiterchat_token') || '';
 let currentUser = null;
 let profileData = null;
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
 
     // 2. التحقق من الجلسة المحلية
     if (sessionUser) {
         currentUser = sessionUser;
-        loadProfile();
+        await loadProfile();
     } else {
         window.location.href = '/login';
     }

@@ -111,9 +111,11 @@ elements.broadcastBtn.addEventListener('click', async () => {
     try {
         const formData = new FormData();
         
-        formData.append('uid', sessionUser.uid || "");
-        formData.append('username', sessionUser.username || "");
-        formData.append('profilePic', sessionUser.profilePic || "");
+        if (!sessionToken) {
+            formData.append('uid', sessionUser.uid || "");
+            formData.append('username', sessionUser.username || "");
+            formData.append('profilePic', sessionUser.profilePic || "");
+        }
         formData.append('headline', elements.headline.value);
         formData.append('content', content);
         formData.append('scope', elements.postScope.value);

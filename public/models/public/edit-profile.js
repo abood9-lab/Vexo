@@ -2,7 +2,7 @@ const sessionUser = JSON.parse(localStorage.getItem('whiterchat_user') || 'null'
 const sessionToken = localStorage.getItem('whiterchat_token') || '';
 
 // انتظر تحميل العناصر بالكامل
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => {
 
     // --- 2. تعريف العناصر بناءً على الـ IDs الجديدة ---
     const elements = {
@@ -17,7 +17,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
 
     // --- 3. جلب البيانات من MongoDB عند فتح الصفحة ---
-    if (sessionUser) {
+    const initializeProfile = async () => {
+        if (sessionUser) {
             console.log("Whiterchat User Connected:", sessionUser.uid);
             try {
                 const response = await fetch('/api/auth/profile', {
@@ -44,6 +45,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             // إذا لم يسجل دخول، ارجعه لصفحة اللوجن
             window.location.href = '/login';
         }
+    };
+
+    initializeProfile();
 
     // --- 4. رفع الصورة الشخصية (Cloudinary) ---
     elements.avatarInput.onchange = async (e) => {

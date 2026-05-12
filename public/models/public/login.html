@@ -66,8 +66,8 @@
 </div>
 
 <script type="module">
-    const API_BASE_URL = "http://localhost:3000/api/auth";
-    const EAGER_BASE_URL = "http://localhost:3000/api/eager";
+    const API_BASE_URL = "/api/auth";
+    const EAGER_BASE_URL = "/api/eager";
 
     // --- نظام الترجمة الذكي ---
     const translations = {
@@ -123,7 +123,7 @@
     async function fetchWithEagerFallback(eagerPath, fallbackPath, options) {
         try {
             const eagerResponse = await fetch(`${EAGER_BASE_URL}${eagerPath}`, options);
-            if (eagerResponse.ok || (eagerResponse.status !== 404 && eagerResponse.status !== 405)) {
+            if (eagerResponse.ok || [400, 401, 403, 422].includes(eagerResponse.status)) {
                 return eagerResponse;
             }
         } catch (_) {}

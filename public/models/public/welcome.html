@@ -61,7 +61,7 @@
 </div>
 
 <script type="module">
-    const API_BASE_URL = "http://localhost:3000/api/auth";
+    const API_BASE_URL = "/api/auth";
     const sessionUser = JSON.parse(localStorage.getItem('whiterchat_user') || 'null');
 
     if (sessionUser) {
@@ -69,7 +69,7 @@
             try {
                 const token = localStorage.getItem('whiterchat_token') || '';
                 const headers = token
-                    ? { 'Authorization': `Bearer ${token}` }
+                    ? { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
                     : { 'Content-Type': 'application/json' };
 
                 const response = token

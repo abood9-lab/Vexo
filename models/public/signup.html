@@ -73,8 +73,8 @@
 </div>
 
 <script type="module">
-    const API_BASE_URL = "http://localhost:3000/api/auth";
-    const EAGER_BASE_URL = "http://localhost:3000/api/eager";
+    const API_BASE_URL = "/api/auth";
+    const EAGER_BASE_URL = "/api/eager";
 
     const translations = {
         ar: { title: "إنشاء حساب", name: "الاسم الكامل", user: "اسم المستخدم", mail: "البريد الإلكتروني", pass: "كلمة المرور (8+)", signup: "إرسال كود التحقق", legal: 'بالتسجيل، أنت توافق على <a href="terms.html">الشروط</a>.', login: 'لديك حساب؟ <b>سجل دخول</b>', otp_t: "تأكيد الهوية", otp_s: "أدخل الكود من بريدك", verify: "تفعيل الحساب", ok: "متاح ✅", err: "محجوز ❌", api_err: "خطأ اتصال ⚠️" },
@@ -110,7 +110,7 @@
     async function fetchWithEagerFallback(eagerPath, fallbackPath, options) {
         try {
             const eagerResponse = await fetch(`${EAGER_BASE_URL}${eagerPath}`, options);
-            if (eagerResponse.ok || (eagerResponse.status !== 404 && eagerResponse.status !== 405)) {
+            if (eagerResponse.ok || [400, 401, 403, 422].includes(eagerResponse.status)) {
                 return eagerResponse;
             }
         } catch (_) {}
