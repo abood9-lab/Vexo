@@ -100,7 +100,7 @@ elements.generateBtn.addEventListener('click', async () => {
 
 // --- 5. وظيفة النشر (The Broadcast) ---
 elements.broadcastBtn.addEventListener('click', async () => {
-    if (!sessionUser) return alert("Verify your identity first.");
+    if (!sessionUser || !sessionToken) return alert("Session expired. Please login again.");
 
     const content = elements.content.value.trim();
     if (!content) return alert("The void refuses to broadcast empty content.");
@@ -111,11 +111,6 @@ elements.broadcastBtn.addEventListener('click', async () => {
     try {
         const formData = new FormData();
         
-        if (!sessionToken) {
-            formData.append('uid', sessionUser.uid || "");
-            formData.append('username', sessionUser.username || "");
-            formData.append('profilePic', sessionUser.profilePic || "");
-        }
         formData.append('headline', elements.headline.value);
         formData.append('content', content);
         formData.append('scope', elements.postScope.value);
