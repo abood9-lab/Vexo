@@ -146,7 +146,12 @@ elements.broadcastBtn.addEventListener('click', async () => {
 });
 
 // --- 6. مزامنة بيانات المستخدم والتحقق ---
-if (sessionUser) {
+async function syncCurrentUser() {
+    if (!sessionUser) {
+        window.location.href = '/login';
+        return;
+    }
+
     try {
         const res = await fetch(`/api/auth/get-user/${sessionUser.uid}`);
         const data = await res.json();
@@ -159,6 +164,6 @@ if (sessionUser) {
     } catch (e) {
         console.log("Profile Sync Offline.");
     }
-} else {
-    window.location.href = '/login';
 }
+
+syncCurrentUser();

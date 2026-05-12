@@ -65,7 +65,7 @@
     const sessionUser = JSON.parse(localStorage.getItem('whiterchat_user') || 'null');
 
     if (sessionUser) {
-            let mongoUser = sessionUser;
+            let userProfile = sessionUser;
             try {
                 const token = localStorage.getItem('whiterchat_token') || '';
                 const headers = token
@@ -83,14 +83,14 @@
                 if (response.ok) {
                     const data = await response.json();
                     if (data && data.success !== false) {
-                        mongoUser = data.user || data.data || data;
-                        localStorage.setItem('whiterchat_user', JSON.stringify(mongoUser));
+                        userProfile = data.user || data.data || data;
+                        localStorage.setItem('whiterchat_user', JSON.stringify(userProfile));
                         document.getElementById('loading-db').innerText = "Database Synced ✅";
                     }
                 }
             } catch(e) { console.error("DB Error", e); }
 
-            const displayName = mongoUser?.fullname?.split(' ')[0] || mongoUser?.username || "Friend";
+            const displayName = userProfile?.fullname?.split(' ')[0] || userProfile?.username || "Friend";
             const isAr = navigator.language.startsWith('ar');
             const text = isAr ? `أهلاً بك يا ${displayName}!` : `Welcome, ${displayName}!`;
             

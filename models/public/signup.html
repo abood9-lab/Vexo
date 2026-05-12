@@ -113,7 +113,9 @@
             if (eagerResponse.ok || [400, 401, 403, 422].includes(eagerResponse.status)) {
                 return eagerResponse;
             }
-        } catch (_) {}
+        } catch (error) {
+            console.warn("Eager endpoint unreachable, using fallback auth API.", error);
+        }
         return fetch(`${API_BASE_URL}${fallbackPath}`, options);
     }
 
