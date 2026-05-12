@@ -73,21 +73,8 @@
 </div>
 
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getAuth, createUserWithEmailAndPassword, updateProfile, deleteUser } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-
-    const firebaseConfig = { 
-        apiKey: "AIzaSyBkjn1uIjzvmC4suZdA8bfYNO_fx5Hnj0s", 
-        authDomain: "comments-5e3b5.firebaseapp.com", 
-        projectId: "comments-5e3b5", 
-        storageBucket: "comments-5e3b5.firebasestorage.app", 
-        messagingSenderId: "907122259758", 
-        appId: "1:907122259758:web:7819cab50ebd74dd912cbf" 
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const API_BASE_URL = "http://localhost:3000/api/auth"; // عنوان السيرفر تبعك
+    const API_BASE_URL = "http://localhost:3000/api/auth";
+    const EAGER_BASE_URL = "http://localhost:3000/api/eager";
 
     const translations = {
         ar: { title: "إنشاء حساب", name: "الاسم الكامل", user: "اسم المستخدم", mail: "البريد الإلكتروني", pass: "كلمة المرور (8+)", signup: "إرسال كود التحقق", legal: 'بالتسجيل، أنت توافق على <a href="terms.html">الشروط</a>.', login: 'لديك حساب؟ <b>سجل دخول</b>', otp_t: "تأكيد الهوية", otp_s: "أدخل الكود من بريدك", verify: "تفعيل الحساب", ok: "متاح ✅", err: "محجوز ❌", api_err: "خطأ اتصال ⚠️" },
@@ -118,6 +105,16 @@
         toast.innerText = msg;
         container.appendChild(toast);
         setTimeout(() => toast.remove(), 3000);
+    }
+
+    async function fetchWithEagerFallback(eagerPath, fallbackPath, options) {
+        try {
+            const eagerResponse = await fetch(`${EAGER_BASE_URL}${eagerPath}`, options);
+            if (eagerResponse.ok || (eagerResponse.status !== 404 && eagerResponse.status !== 405)) {
+                return eagerResponse;
+            }
+        } catch (_) {}
+        return fetch(`${API_BASE_URL}${fallbackPath}`, options);
     }
 
     let isUserValid = false;
@@ -172,7 +169,7 @@
         }
     };
 
-    // التفعيل النهائي (المنطق الأسطوري)
+    // التفعيل النهائي (Eager + MongoDB)
     document.getElementById('verifyBtn').onclick = async () => {
         const btn = document.getElementById('verifyBtn');
         btn.disabled = true;
@@ -183,34 +180,29 @@
         const username = document.getElementById('username').value;
         const fullname = document.getElementById('fullname').value;
 
-        let userCred = null;
         try {
-            // 1. إنشاء حساب Firebase
-            userCred = await createUserWithEmailAndPassword(auth, email, pass);
-            const uid = userCred.user.uid;
-            await updateProfile(userCred.user, { displayName: fullname });
-
-            // 2. إرسال البيانات للباك إيند لحفظها في MongoDB والتحقق من OTP
-            const res = await fetch(`${API_BASE_URL}/register-final`, {
+            const res = await fetchWithEagerFallback('/auth/register-final', '/register-final', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ uid, email, otp, username, fullname })
+                body: JSON.stringify({ email, otp, username, fullname, password: pass })
             });
 
             const data = await res.json();
+            const success = res.ok && data.success !== false;
+            const user = data.user || data.data?.user || data.data || null;
+            const token = data.token || data.accessToken || data.data?.token || "";
 
-            if(data.success) {
+            if(success) {
+                if (user) localStorage.setItem('whiterchat_user', JSON.stringify(user));
+                if (token) localStorage.setItem('whiterchat_token', token);
                 showToast("Welcome! 🚀");
                 setTimeout(() => window.location.href = "welcome.html", 1000);
             } else {
-                // فشل الباك إيند -> Rollback حذف حساب Firebase
-                if(userCred) await deleteUser(userCred.user);
                 showToast(data.message || "OTP Error", "error");
                 btn.disabled = false;
             }
 
         } catch(e) {
-            if(userCred) await deleteUser(userCred.user).catch(()=>{});
             showToast(e.message, "error");
             btn.disabled = false;
         }

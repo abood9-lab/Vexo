@@ -66,21 +66,8 @@
 </div>
 
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-
-    const firebaseConfig = { 
-        apiKey: "AIzaSyBkjn1uIjzvmC4suZdA8bfYNO_fx5Hnj0s", 
-        authDomain: "comments-5e3b5.firebaseapp.com", 
-        projectId: "comments-5e3b5", 
-        storageBucket: "comments-5e3b5.firebasestorage.app", 
-        messagingSenderId: "907122259758", 
-        appId: "1:907122259758:web:7819cab50ebd74dd912cbf" 
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
     const API_BASE_URL = "http://localhost:3000/api/auth";
+    const EAGER_BASE_URL = "http://localhost:3000/api/eager";
 
     // --- نظام الترجمة الذكي ---
     const translations = {
@@ -133,6 +120,16 @@
         setTimeout(() => toast.remove(), 4000);
     }
 
+    async function fetchWithEagerFallback(eagerPath, fallbackPath, options) {
+        try {
+            const eagerResponse = await fetch(`${EAGER_BASE_URL}${eagerPath}`, options);
+            if (eagerResponse.ok || (eagerResponse.status !== 404 && eagerResponse.status !== 405)) {
+                return eagerResponse;
+            }
+        } catch (_) {}
+        return fetch(`${API_BASE_URL}${fallbackPath}`, options);
+    }
+
     // --- منطق التشغيل ---
     const validateInputs = () => {
         const e = document.getElementById('loginEmail').value;
@@ -146,15 +143,22 @@
         const btn = document.getElementById('loginBtn');
         btn.disabled = true;
         try {
-            const userCred = await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value, document.getElementById('loginPass').value);
-            const res = await fetch(`${API_BASE_URL}/get-user`, {
+            const res = await fetchWithEagerFallback('/auth/login', '/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ uid: userCred.user.uid })
+                body: JSON.stringify({
+                    email: document.getElementById('loginEmail').value.trim(),
+                    password: document.getElementById('loginPass').value
+                })
             });
             const data = await res.json();
-            if (data.success) {
-                localStorage.setItem('whiterchat_user', JSON.stringify(data.user));
+            const success = res.ok && data.success !== false;
+            const user = data.user || data.data?.user || data.data || null;
+            const token = data.token || data.accessToken || data.data?.token || "";
+
+            if (success && user) {
+                localStorage.setItem('whiterchat_user', JSON.stringify(user));
+                if (token) localStorage.setItem('whiterchat_token', token);
                 window.location.href = "welcome.html"; 
             } else {
                 showToast(t.err_db, "error");

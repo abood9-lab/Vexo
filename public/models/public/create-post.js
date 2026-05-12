@@ -1,18 +1,5 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-
-// --- 1. إعدادات Firebase (نفس الإعدادات اللي بملفاتك) ---
-const firebaseConfig = { 
-    apiKey: "AIzaSyBkjn1uIjzvmC4suZdA8bfYNO_fx5Hnj0s", 
-    authDomain: "comments-5e3b5.firebaseapp.com", 
-    projectId: "comments-5e3b5", 
-    storageBucket: "comments-5e3b5.firebasestorage.app", 
-    messagingSenderId: "907122259758", 
-    appId: "1:907122259758:web:7819cab50ebd74dd912cbf" 
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+const sessionUser = JSON.parse(localStorage.getItem('whiterchat_user') || 'null');
+const sessionToken = localStorage.getItem('whiterchat_token') || '';
 
 // --- 2. تعريف العناصر (Mapping) ---
 const elements = {
@@ -113,8 +100,7 @@ elements.generateBtn.addEventListener('click', async () => {
 
 // --- 5. وظيفة النشر (The Broadcast) ---
 elements.broadcastBtn.addEventListener('click', async () => {
-    const user = auth.currentUser;
-    if (!user) return alert("Verify your identity first.");
+    if (!sessionUser) return alert("Verify your identity first.");
 
     const content = elements.content.value.trim();
     if (!content) return alert("The void refuses to broadcast empty content.");
@@ -123,9 +109,11 @@ elements.broadcastBtn.addEventListener('click', async () => {
     elements.broadcastBtn.innerText = "TRANSMITTING...";
 
     try {
-        const idToken = await user.getIdToken();
         const formData = new FormData();
         
+        formData.append('uid', sessionUser.uid || "");
+        formData.append('username', sessionUser.username || "");
+        formData.append('profilePic', sessionUser.profilePic || "");
         formData.append('headline', elements.headline.value);
         formData.append('content', content);
         formData.append('scope', elements.postScope.value);
@@ -139,7 +127,7 @@ elements.broadcastBtn.addEventListener('click', async () => {
 
         const res = await fetch('/api/posts/create', {
             method: 'POST',
-            headers: { 'Authorization': `Bearer ${idToken}` },
+            headers: sessionToken ? { 'Authorization': `Bearer ${sessionToken}` } : {},
             body: formData
         });
 
@@ -161,23 +149,19 @@ elements.broadcastBtn.addEventListener('click', async () => {
 });
 
 // --- 6. مزامنة بيانات المستخدم والتحقق ---
-onAuthStateChanged(auth, async (user) => {
-    if (user) {
-        try {
-            // تحديث الواجهة ببيانات المستخدم الحقيقية
-            const res = await fetch(`/api/auth/get-user/${user.uid}`);
-            const data = await res.json();
-            if (data.success) {
-                elements.userFullname.innerText = data.user.fullname || "Neon Entity";
-                elements.userUsername.innerText = `@${data.user.username}`;
-                if (data.user.profilePic) {
-                    elements.userAvatar.src = data.user.profilePic;
-                }
-            }
-        } catch (e) {
-            console.log("Profile Sync Offline.");
+if (sessionUser) {
+    try {
+        const res = await fetch(`/api/auth/get-user/${sessionUser.uid}`);
+        const data = await res.json();
+        const resolvedUser = data?.user || sessionUser;
+        elements.userFullname.innerText = resolvedUser.fullname || "Neon Entity";
+        elements.userUsername.innerText = `@${resolvedUser.username || 'user'}`;
+        if (resolvedUser.profilePic) {
+            elements.userAvatar.src = resolvedUser.profilePic;
         }
-    } else {
-        window.location.href = '/login';
+    } catch (e) {
+        console.log("Profile Sync Offline.");
     }
-});
+} else {
+    window.location.href = '/login';
+}

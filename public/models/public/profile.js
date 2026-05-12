@@ -1,39 +1,25 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, getIdToken } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-
-// 1. إعداد Firebase
-const firebaseConfig = { 
-    apiKey: "AIzaSyBkjn1uIjzvmC4suZdA8bfYNO_fx5Hnj0s", 
-    authDomain: "comments-5e3b5.firebaseapp.com", 
-    projectId: "comments-5e3b5", 
-    storageBucket: "comments-5e3b5.firebasestorage.app", 
-    messagingSenderId: "907122259758", 
-    appId: "1:907122259758:web:7819cab50ebd74dd912cbf" 
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+const sessionUser = JSON.parse(localStorage.getItem('whiterchat_user') || 'null');
+const sessionToken = localStorage.getItem('whiterchat_token') || '';
 let currentUser = null;
 let profileData = null;
 
 document.addEventListener('DOMContentLoaded', () => {
 
-    // 2. مراقبة حالة المستخدم
-    onAuthStateChanged(auth, async (user) => {
-        if (user) {
-            currentUser = user;
-            await loadProfile();
-        } else {
-            window.location.href = '/login';
-        }
-    });
+    // 2. التحقق من الجلسة المحلية
+    if (sessionUser) {
+        currentUser = sessionUser;
+        loadProfile();
+    } else {
+        window.location.href = '/login';
+    }
 
     // 3. جلب بيانات البروفايل
     async function loadProfile() {
         try {
-            const token = await getIdToken(currentUser);
             const res = await fetch('/api/auth/profile', {
-                headers: { 'Authorization': `Bearer ${token}`, 'uid': currentUser.uid }
+                headers: sessionToken
+                    ? { 'Authorization': `Bearer ${sessionToken}`, 'uid': currentUser.uid }
+                    : { 'uid': currentUser.uid }
             });
             profileData = await res.json();
             renderUI(profileData);

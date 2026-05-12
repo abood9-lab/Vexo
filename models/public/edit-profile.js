@@ -1,21 +1,8 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, getIdToken } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-
-// 1. إعدادات فايربيز الخاصة بمشروعك
-const firebaseConfig = { 
-    apiKey: "AIzaSyBkjn1uIjzvmC4suZdA8bfYNO_fx5Hnj0s", 
-    authDomain: "comments-5e3b5.firebaseapp.com", 
-    projectId: "comments-5e3b5", 
-    storageBucket: "comments-5e3b5.firebasestorage.app", 
-    messagingSenderId: "907122259758", 
-    appId: "1:907122259758:web:7819cab50ebd74dd912cbf" 
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+const sessionUser = JSON.parse(localStorage.getItem('whiterchat_user') || 'null');
+const sessionToken = localStorage.getItem('whiterchat_token') || '';
 
 // انتظر تحميل العناصر بالكامل
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
 
     // --- 2. تعريف العناصر بناءً على الـ IDs الجديدة ---
     const elements = {
@@ -30,16 +17,14 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // --- 3. جلب البيانات من MongoDB عند فتح الصفحة ---
-    onAuthStateChanged(auth, async (user) => {
-        if (user) {
-            console.log("Whiterchat User Connected:", user.uid);
+    if (sessionUser) {
+            console.log("Whiterchat User Connected:", sessionUser.uid);
             try {
-                const token = await getIdToken(user);
                 const response = await fetch('/api/auth/profile', {
-                    headers: { 
-                        'Authorization': `Bearer ${token}`,
-                        'uid': user.uid 
-                    }
+                    headers: sessionToken ? {
+                        'Authorization': `Bearer ${sessionToken}`,
+                        'uid': sessionUser.uid 
+                    } : { 'uid': sessionUser.uid }
                 });
                 const data = await response.json();
 
@@ -59,7 +44,6 @@ document.addEventListener('DOMContentLoaded', () => {
             // إذا لم يسجل دخول، ارجعه لصفحة اللوجن
             window.location.href = '/login';
         }
-    });
 
     // --- 4. رفع الصورة الشخصية (Cloudinary) ---
     elements.avatarInput.onchange = async (e) => {
@@ -95,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- 5. حفظ التغييرات النهائية (Update MongoDB) ---
     elements.saveBtn.onclick = async () => {
-        const user = auth.currentUser;
+        const user = sessionUser;
         if (!user) return;
 
         // تغيير شكل الزرار أثناء الحفظ

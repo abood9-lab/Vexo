@@ -8,7 +8,7 @@ const storySchema = new mongoose.Schema({
 
     // محتوى الستوري
     type: { type: String, enum: ['image', 'video'], default: 'image' },
-    contentURL: { type: String, required: true }, // رابط الصورة أو الفيديو من Firebase
+    contentURL: { type: String, required: true }, // رابط الصورة أو الفيديو من مخزن الوسائط
     caption: { type: String, maxLength: 200, default: "" },
 
     // ميزات تفاعلية

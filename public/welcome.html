@@ -61,41 +61,36 @@
 </div>
 
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    const API_BASE_URL = "http://localhost:3000/api/auth";
+    const sessionUser = JSON.parse(localStorage.getItem('whiterchat_user') || 'null');
 
-    const firebaseConfig = { 
-        apiKey: "AIzaSyBkjn1uIjzvmC4suZdA8bfYNO_fx5Hnj0s", 
-        authDomain: "comments-5e3b5.firebaseapp.com", 
-        projectId: "comments-5e3b5", 
-        storageBucket: "comments-5e3b5.firebasestorage.app", 
-        messagingSenderId: "907122259758", 
-        appId: "1:907122259758:web:7819cab50ebd74dd912cbf" 
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-
-    onAuthStateChanged(auth, async (user) => {
-        if (user) {
-            // جلب بيانات المستخدم من MongoDB بينما الأنيميشن شغال
-            let mongoUser = null;
+    if (sessionUser) {
+            let mongoUser = sessionUser;
             try {
-                const response = await fetch('/api/auth/get-user', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ uid: user.uid })
-                });
-                const data = await response.json();
-                if(data.success) {
-                    mongoUser = data.user;
-                    localStorage.setItem('whiterchat_user', JSON.stringify(mongoUser));
-                    document.getElementById('loading-db').innerText = "Database Synced ✅";
+                const token = localStorage.getItem('whiterchat_token') || '';
+                const headers = token
+                    ? { 'Authorization': `Bearer ${token}` }
+                    : { 'Content-Type': 'application/json' };
+
+                const response = token
+                    ? await fetch(`${API_BASE_URL}/profile`, { headers })
+                    : await fetch(`${API_BASE_URL}/get-user`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ uid: sessionUser.uid })
+                    });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data && data.success !== false) {
+                        mongoUser = data.user || data.data || data;
+                        localStorage.setItem('whiterchat_user', JSON.stringify(mongoUser));
+                        document.getElementById('loading-db').innerText = "Database Synced ✅";
+                    }
                 }
             } catch(e) { console.error("DB Error", e); }
 
-            // إعداد النص بناءً على الاسم من MongoDB أو Firebase
-            const displayName = mongoUser ? mongoUser.fullname.split(' ')[0] : (user.displayName ? user.displayName.split(' ')[0] : "Friend");
+            const displayName = mongoUser?.fullname?.split(' ')[0] || mongoUser?.username || "Friend";
             const isAr = navigator.language.startsWith('ar');
             const text = isAr ? `أهلاً بك يا ${displayName}!` : `Welcome, ${displayName}!`;
             
@@ -140,10 +135,9 @@
             requestAnimationFrame(moveBoy);
 
             btn.onclick = () => window.location.href = "feed.html";
-        } else {
-            window.location.href = "login.html";
-        }
-    });
+    } else {
+        window.location.href = "login.html";
+    }
 </script>
 </body>
 </html>
