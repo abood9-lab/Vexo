@@ -124,7 +124,7 @@ elements.broadcastBtn.addEventListener('click', async () => {
 
         const res = await fetch('/api/posts/create', {
             method: 'POST',
-            headers: sessionToken ? { 'Authorization': `Bearer ${sessionToken}` } : {},
+            headers: { 'Authorization': `Bearer ${sessionToken}` },
             body: formData
         });
 
